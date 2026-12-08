@@ -11,7 +11,7 @@ import { useColorScheme } from "@/hooks/use-color-scheme";
 import "@/global.css";
 
 export const unstable_settings = {
-  anchor: "(tabs)/index",
+  anchor: "(tabs)",
 };
 
 export default function RootLayout() {
@@ -22,7 +22,7 @@ export default function RootLayout() {
       value={colorScheme === "dark" ? DarkTheme : DefaultTheme}
     >
       <Stack screenOptions={{ headerShown: false }}>
-        <Stack.Screen name="(tabs)/index" />
+        <Stack.Screen name="(tabs)" />
         <Stack.Screen name="onboarding" />
         <Stack.Screen name="(auth)" />
       </Stack>

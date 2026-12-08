@@ -1,11 +1,13 @@
-
 import "@/global.css";
 import { Link } from "expo-router";
 import { Pressable, Text, View } from "react-native";
+import { SafeAreaView as RNSafeAreaView } from "react-native-safe-area-context";
+import {styled} from "nativewind";
 
+const SafeAreaView = styled(RNSafeAreaView)
 export default function Index() {
   return (
-    <View className="flex-1 items-center justify-center bg-background">
+    <SafeAreaView className="flex-1 items-center justify-center bg-background p-5">
       <Text className="text-xl font-bold text-success">
         Welcome to NativeWind!
       </Text>
@@ -33,6 +35,6 @@ export default function Index() {
       </Link>
 
 
-    </View>
+    </SafeAreaView>
   );
 }
