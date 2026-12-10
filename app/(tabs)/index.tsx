@@ -1,4 +1,5 @@
 import "@/global.css";
+import { useUser } from "@clerk/expo";
 import { FlatList, Image, Text, View } from "react-native";
 import { SafeAreaView as RNSafeAreaView } from "react-native-safe-area-context";
 import { styled } from "nativewind";
@@ -15,8 +16,14 @@ import { useState } from "react";
 
 const SafeAreaView = styled(RNSafeAreaView)
 export default function Index() {
-
+  const { user } = useUser();
   const [expandedId, setExpandedId] = useState<string | null>(null);
+
+  const displayName =
+    user?.fullName ||
+    user?.firstName ||
+    user?.primaryEmailAddress?.emailAddress?.split("@")[0] ||
+    HOME_USER.name;
 
   const handleToggle = (id: string) => {
     setExpandedId(id === expandedId ? null : id);
@@ -33,7 +40,7 @@ export default function Index() {
               <View className="home-user">
                 <Image source={image.avatar} className="home-avatar" />
 
-                <Text className="home-user-name">{HOME_USER.name}</Text>
+                <Text className="home-user-name">{displayName}</Text>
               </View>
 
               <Image source={icons.add} className="home-add-icon" />

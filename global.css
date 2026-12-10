@@ -251,7 +251,7 @@
     }
 
     .auth-logo-mark {
-        @apply relative size-14 items-center justify-center rounded-2xl bg-accent;
+        @apply relative size-14 items-center justify-center rounded-tl-md rounded-tr-2xl rounded-bl-2xl rounded-br-md bg-accent;
     }
 
     .auth-logo-mark-text {
@@ -266,8 +266,16 @@
         @apply -mt-1 text-xs font-sans-semibold uppercase tracking-[1px] text-muted-foreground;
     }
 
+    .auth-step-badge {
+        @apply mb-3 rounded-full border border-accent/25 bg-accent/10 px-3 py-1;
+    }
+
+    .auth-step-badge-text {
+        @apply text-xs font-sans-bold uppercase tracking-[0.8px] text-accent;
+    }
+
     .auth-title {
-        @apply text-3xl font-sans-bold text-primary;
+        @apply text-center text-3xl font-sans-bold text-primary;
     }
 
     .auth-subtitle {
@@ -275,7 +283,7 @@
     }
 
     .auth-card {
-        @apply mt-8 rounded-3xl border border-border bg-card p-5;
+        @apply mt-7 rounded-3xl border border-border bg-card p-5;
     }
 
     .auth-form {
@@ -286,16 +294,48 @@
         @apply gap-2;
     }
 
+    .auth-label-row {
+        @apply flex-row items-center justify-between gap-2;
+    }
+
     .auth-label {
         @apply text-sm font-sans-semibold text-primary;
+    }
+
+    .auth-label-action {
+        @apply text-xs font-sans-bold text-accent;
+    }
+
+    .auth-input-wrap {
+        @apply relative justify-center;
     }
 
     .auth-input {
         @apply rounded-2xl border border-border bg-background px-4 py-4 text-base font-sans-medium text-primary;
     }
 
+    .auth-input-focused {
+        @apply border-primary;
+    }
+
+    .auth-input-with-toggle {
+        @apply pr-18;
+    }
+
     .auth-input-error {
         @apply border-destructive;
+    }
+
+    .auth-input-toggle {
+        @apply absolute right-3 rounded-xl bg-muted px-3 py-1.5;
+    }
+
+    .auth-input-toggle-text {
+        @apply text-xs font-sans-bold text-primary;
+    }
+
+    .auth-otp-input {
+        @apply rounded-2xl border border-border bg-background px-4 py-4 text-center text-2xl font-sans-extrabold tracking-[8px] text-primary;
     }
 
     .auth-error {
@@ -303,11 +343,63 @@
     }
 
     .auth-helper {
-        @apply text-sm font-sans-medium text-muted-foreground;
+        @apply text-xs font-sans-medium text-muted-foreground;
+    }
+
+    .auth-banner-error {
+        @apply mb-4 rounded-2xl border border-destructive/25 bg-destructive/10 px-4 py-3;
+    }
+
+    .auth-banner-error-text {
+        @apply text-sm font-sans-semibold text-destructive;
+    }
+
+    .auth-banner-info {
+        @apply mb-4 rounded-2xl border border-success/25 bg-success/10 px-4 py-3;
+    }
+
+    .auth-banner-info-text {
+        @apply text-sm font-sans-semibold text-success;
+    }
+
+    .auth-strength-wrap {
+        @apply mt-1 gap-2;
+    }
+
+    .auth-strength-bars {
+        @apply flex-row gap-1.5;
+    }
+
+    .auth-strength-bar {
+        @apply h-1.5 flex-1 rounded-full bg-border;
+    }
+
+    .auth-strength-meta {
+        @apply flex-row items-center justify-between;
+    }
+
+    .auth-check-row {
+        @apply flex-row flex-wrap gap-2;
+    }
+
+    .auth-check-pill {
+        @apply rounded-full border border-border bg-background px-2.5 py-1;
+    }
+
+    .auth-check-pill-active {
+        @apply border-success/30 bg-success/10;
+    }
+
+    .auth-check-text {
+        @apply text-xs font-sans-medium text-muted-foreground;
+    }
+
+    .auth-check-text-active {
+        @apply font-sans-semibold text-success;
     }
 
     .auth-button {
-        @apply mt-1 items-center rounded-2xl bg-accent py-4;
+        @apply mt-1 flex-row items-center justify-center gap-2 rounded-2xl bg-accent py-4;
     }
 
     .auth-button-disabled {
@@ -315,15 +407,23 @@
     }
 
     .auth-button-text {
-        @apply text-base font-sans-bold text-primary;
+        @apply text-base font-sans-bold text-background;
     }
 
     .auth-secondary-button {
-        @apply items-center rounded-2xl border border-accent/30 bg-accent/10 py-3;
+        @apply items-center rounded-2xl border border-accent/30 bg-accent/10 py-3.5;
     }
 
     .auth-secondary-button-text {
         @apply text-sm font-sans-semibold text-accent;
+    }
+
+    .auth-ghost-button {
+        @apply items-center py-2;
+    }
+
+    .auth-ghost-button-text {
+        @apply text-sm font-sans-semibold text-muted-foreground;
     }
 
     .auth-divider-row {
@@ -348,6 +448,50 @@
 
     .auth-link {
         @apply text-sm font-sans-bold text-accent;
+    }
+
+    .auth-trust-row {
+        @apply mt-6 flex-row items-center justify-center gap-2 px-4;
+    }
+
+    .auth-trust-dot {
+        @apply size-2 rounded-full bg-success;
+    }
+
+    .auth-trust-text {
+        @apply text-xs font-sans-medium text-muted-foreground;
+    }
+
+    .settings-card {
+        @apply mt-6 rounded-3xl border border-border bg-card p-5;
+    }
+
+    .settings-profile-row {
+        @apply flex-row items-center gap-3;
+    }
+
+    .settings-avatar-badge {
+        @apply size-12 items-center justify-center rounded-2xl bg-accent;
+    }
+
+    .settings-avatar-text {
+        @apply text-lg font-sans-extrabold text-background;
+    }
+
+    .settings-name {
+        @apply text-lg font-sans-bold text-primary;
+    }
+
+    .settings-email {
+        @apply text-sm font-sans-medium text-muted-foreground;
+    }
+
+    .settings-signout-button {
+        @apply mt-5 items-center rounded-2xl bg-primary py-3.5;
+    }
+
+    .settings-signout-text {
+        @apply text-sm font-sans-bold text-background;
     }
 
     .modal-overlay {

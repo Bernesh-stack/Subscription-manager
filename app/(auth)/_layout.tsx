@@ -1,7 +1,14 @@
 import { Stack } from "expo-router";
-import '@/global.css';
 
+export const unstable_settings = {
+  initialRouteName: "sign-in",
+};
 
-export default function RootLayout(){
-    return <Stack screenOptions={{headerShown:false}}/>;
+export default function AuthLayout() {
+  return (
+    <Stack screenOptions={{ headerShown: false, animation: "fade" }}>
+      <Stack.Screen name="sign-in" />
+      <Stack.Screen name="sign-up" />
+    </Stack>
+  );
 }
