@@ -1,15 +1,38 @@
 import type { ImageSourcePropType } from "react-native";
 
 declare global {
+    interface AppTab {
+        name: string;
+        title: string;
+        icon: ImageSourcePropType;
+    }
+
     interface TabIconProps {
         focused: boolean;
         icon: ImageSourcePropType;
     }
 
-    interface AppTab {
-        name: string;
-        title: string;
+    interface Subscription {
+        id: string;
         icon: ImageSourcePropType;
+        name: string;
+        plan?: string;
+        category?: string;
+        paymentMethod?: string;
+        status?: string;
+        startDate?: string;
+        price: number;
+        currency?: string;
+        billing: string;
+        renewalDate?: string;
+        color?: string;
+    }
+
+    interface SubscriptionCardProps extends Omit<Subscription, "id"> {
+        expanded: boolean;
+        onPress: () => void;
+        onCancelPress?: () => void;
+        isCancelling?: boolean;
     }
 
     interface UpcomingSubscription {
@@ -17,24 +40,16 @@ declare global {
         icon: ImageSourcePropType;
         name: string;
         price: number;
-        currency: string;
+        currency?: string;
         daysLeft: number;
     }
 
-    interface Subscription {
-        id: string;
-        icon: ImageSourcePropType;
-        name: string;
-        plan: string;
-        category: string;
-        paymentMethod: string;
-        status: "active" | "paused" | "cancelled";
-        startDate: string;
-        price: number;
-        currency: string;
-        billing: "Monthly" | "Yearly";
-        renewalDate: string;
-        color: string;
+    interface UpcomingSubscriptionCardProps
+        extends Omit<UpcomingSubscription, "id"> {}
+
+    interface ListHeadingProps {
+        title: string;
     }
 }
+
 export {};
