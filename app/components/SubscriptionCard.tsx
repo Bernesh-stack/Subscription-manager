@@ -1,17 +1,25 @@
-import { View, Text, Pressable } from 'react-native'
-import React from 'react'
-import { Image } from 'react-native'
+import { icons } from '@/constants/icons'
 import { formatCurrency, formatStatusLabel, formatSubscriptionDateTime } from '@/lib/utils'
-import clsx from 'clsx'
+import { clsx } from 'clsx'
+import { useState } from 'react'
+import { Image, type ImageSourcePropType, Pressable, Text, View } from 'react-native'
 
 const SubscriptionCard = ({name,price,currency,icon,billing,color,
     category,plan,renewalDate,onPress,expanded,paymentMethod,startDate,status}:SubscriptionCardProps) => {
+  const [failedIcon, setFailedIcon] = useState<ImageSourcePropType | null>(null);
+  const iconFailed = failedIcon === icon;
+
   return (
     <Pressable onPress={onPress}
     className={clsx('sub-card',expanded?'sub-card-expanded':'bg-card')} style={!expanded && color ? {backgroundColor:color}:undefined}>
       <View className='sub-head'>
             <View className='sub-main'>
-                <Image  source={icon} className='sub-icon'/>
+                <Image
+                  source={iconFailed ? icons.wallet : icon}
+                  className='sub-icon'
+                  resizeMode='contain'
+                  onError={() => setFailedIcon(icon)}
+                />
                 <View className='sub-copy'>
                     <Text numberOfLines={1} className='sub-title'>
                         {name}

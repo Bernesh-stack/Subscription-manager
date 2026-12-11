@@ -1,6 +1,6 @@
 import "@/global.css";
 import { useUser } from "@clerk/expo";
-import { FlatList, Image, Text, View } from "react-native";
+import { FlatList, Image, Pressable, Text, View } from "react-native";
 import { SafeAreaView as RNSafeAreaView } from "react-native-safe-area-context";
 import { styled } from "nativewind";
 import image from "@/constants/image";
@@ -11,13 +11,19 @@ import dayjs from 'dayjs';
 import ListHeading from "@/app/components/ListHeading";
 import UpcomingSubscriptionCard from "@/app/components/UpcomingSubscriptionCard";
 import SubscriptionCard from "../components/SubscriptionCard";
+import { CreateSubscriptionModal } from "@/components/CreateSubscriptionModal";
 import { useState } from "react";
+import { usePostHog } from "posthog-react-native";
 
 
 const SafeAreaView = styled(RNSafeAreaView)
 export default function Index() {
   const { user } = useUser();
+  const posthog = usePostHog();
   const [expandedId, setExpandedId] = useState<string | null>(null);
+  const [subscriptions, setSubscriptions] =
+    useState<Subscription[]>(HOME_SUBSCRIPTIONS);
+  const [isCreateModalVisible, setIsCreateModalVisible] = useState(false);
 
   const displayName =
     user?.fullName ||
@@ -26,7 +32,19 @@ export default function Index() {
     HOME_USER.name;
 
   const handleToggle = (id: string) => {
+    const subscription = subscriptions.find((s) => s.id === id);
+    posthog?.capture("subscription_card_toggled", {
+      subscription_id: id,
+      subscription_name: subscription?.name ?? null,
+      subscription_category: subscription?.category ?? null,
+      billing: subscription?.billing ?? null,
+      action: id === expandedId ? "collapsed" : "expanded",
+    });
     setExpandedId(id === expandedId ? null : id);
+  };
+
+  const handleCreateSubscription = (newSubscription: Subscription) => {
+    setSubscriptions((prev) => [newSubscription, ...prev]);
   };
 
 
@@ -43,7 +61,14 @@ export default function Index() {
                 <Text className="home-user-name">{displayName}</Text>
               </View>
 
-              <Image source={icons.add} className="home-add-icon" />
+              <Pressable
+                onPress={() => setIsCreateModalVisible(true)}
+                hitSlop={8}
+                accessibilityRole="button"
+                accessibilityLabel="Add subscription"
+              >
+                <Image source={icons.add} className="home-add-icon" />
+              </Pressable>
             </View>
 
             <View className="home-balance-card">
@@ -80,7 +105,7 @@ export default function Index() {
             </View>
           </>
         }
-        data={HOME_SUBSCRIPTIONS}
+        data={subscriptions}
         keyExtractor={(item) => item.id}
         renderItem={({ item }) => (
           <SubscriptionCard
@@ -96,6 +121,12 @@ export default function Index() {
           <Text className="home-empty-state">No subscriptions found</Text>
         }
         contentContainerClassName="pb-20"
+      />
+
+      <CreateSubscriptionModal
+        visible={isCreateModalVisible}
+        onClose={() => setIsCreateModalVisible(false)}
+        onCreate={handleCreateSubscription}
       />
     </SafeAreaView>
   );

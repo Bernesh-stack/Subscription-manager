@@ -1,4 +1,5 @@
 import { useAuth, useUser } from "@clerk/expo";
+import { usePostHog } from "posthog-react-native";
 import { useState } from "react";
 import { ActivityIndicator, Pressable, Text, View } from "react-native";
 import { SafeAreaView as RNSafeAreaView } from "react-native-safe-area-context";
@@ -12,6 +13,7 @@ const SafeAreaView = styled(RNSafeAreaView);
 export default function SettingsScreen() {
   const { signOut } = useAuth();
   const { user } = useUser();
+  const posthog = usePostHog();
   const [isSigningOut, setIsSigningOut] = useState(false);
 
   const email = user?.primaryEmailAddress?.emailAddress ?? "";
@@ -24,6 +26,7 @@ export default function SettingsScreen() {
   const handleSignOut = async () => {
     if (isSigningOut) return;
     setIsSigningOut(true);
+    posthog?.capture("user_signed_out");
     try {
       await signOut();
     } finally {

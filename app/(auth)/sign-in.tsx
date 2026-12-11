@@ -1,5 +1,6 @@
 import { useSignIn } from "@clerk/expo";
 import { Link } from "expo-router";
+import { usePostHog } from "posthog-react-native";
 import { useEffect, useRef, useState } from "react";
 import { Pressable, Text, View } from "react-native";
 
@@ -29,6 +30,7 @@ type SecondFactorStrategy = "email_code" | "phone_code" | "totp" | "backup_code"
 
 export default function SignInScreen() {
   const { signIn, errors, fetchStatus } = useSignIn();
+  const posthog = usePostHog();
 
   const [mode, setMode] = useState<SignInMode>("credentials");
   const [secondFactorStrategy, setSecondFactorStrategy] =
@@ -200,6 +202,12 @@ export default function SignInScreen() {
       });
 
       if (error) {
+        posthog?.capture("user_sign_in_failed", {
+          error_code: error.code ?? "unknown",
+        });
+        posthog?.logger.warn("password sign-in rejected", {
+          error_code: error.code ?? "unknown",
+        });
         applyReturnedError(error);
         return;
       }
@@ -208,6 +216,9 @@ export default function SignInScreen() {
         const { error: finalizeError } = await signIn.finalize();
         if (finalizeError) {
           setFormError(formatAuthErrorMessage(finalizeError));
+        } else {
+          posthog?.capture("user_signed_in", { method: "password" });
+          posthog?.logger.info("sign-in completed", { method: "password" });
         }
         return;
       }
@@ -279,6 +290,11 @@ export default function SignInScreen() {
         const { error: finalizeError } = await signIn.finalize();
         if (finalizeError) {
           setFormError(formatAuthErrorMessage(finalizeError));
+        } else {
+          posthog?.capture("user_signed_in", {
+            method: "second_factor",
+            second_factor_strategy: secondFactorStrategy,
+          });
         }
         return;
       }
@@ -344,6 +360,7 @@ export default function SignInScreen() {
         return;
       }
 
+      posthog?.capture("password_reset_requested");
       setCode("");
       setNewPassword("");
       setConfirmNewPassword("");
@@ -425,6 +442,8 @@ export default function SignInScreen() {
         const { error: finalizeError } = await signIn.finalize();
         if (finalizeError) {
           setFormError(formatAuthErrorMessage(finalizeError));
+        } else {
+          posthog?.capture("user_signed_in", { method: "password_reset" });
         }
         return;
       }

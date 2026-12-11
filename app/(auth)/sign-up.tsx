@@ -1,5 +1,6 @@
 import { useSignUp } from "@clerk/expo";
 import { Link } from "expo-router";
+import { usePostHog } from "posthog-react-native";
 import { useEffect, useRef, useState } from "react";
 import { Pressable, Text, View } from "react-native";
 
@@ -22,6 +23,7 @@ type SignUpStep = "details" | "profile" | "verify_email";
 
 export default function SignUpScreen() {
   const { signUp, errors, fetchStatus } = useSignUp();
+  const posthog = usePostHog();
 
   const [step, setStep] = useState<SignUpStep>("details");
   const [email, setEmail] = useState("");
@@ -113,6 +115,8 @@ export default function SignUpScreen() {
       const { error: finalizeError } = await signUp.finalize();
       if (finalizeError) {
         setFormError(formatAuthErrorMessage(finalizeError));
+      } else {
+        posthog?.capture("user_signed_up");
       }
       return;
     }
@@ -133,6 +137,7 @@ export default function SignUpScreen() {
         applyReturnedError(sendError);
         return;
       }
+      posthog?.capture("sign_up_email_verification_sent");
       setCode("");
       setResendCooldown(30);
       setInfoMessage(
@@ -251,6 +256,9 @@ export default function SignUpScreen() {
         const { error: finalizeError } = await signUp.finalize();
         if (finalizeError) {
           setFormError(formatAuthErrorMessage(finalizeError));
+        } else {
+          posthog?.capture("user_signed_up");
+          posthog?.logger.info("sign-up completed");
         }
         return;
       }

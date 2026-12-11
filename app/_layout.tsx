@@ -1,16 +1,24 @@
-import { ClerkProvider, useAuth } from "@clerk/expo";
+import { ClerkProvider, useAuth, useUser } from "@clerk/expo";
 import { tokenCache } from "@clerk/expo/token-cache";
 import { useFonts } from "expo-font";
-import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from "expo-router";
+import {
+  DarkTheme,
+  DefaultTheme,
+  Stack,
+  ThemeProvider,
+  usePathname,
+} from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
 import { StatusBar } from "expo-status-bar";
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { ActivityIndicator, Image, View } from "react-native";
 
 import { icons } from "@/constants/icons";
 import { colors } from "@/constants/theme";
 import "@/global.css";
 import { useColorScheme } from "@/hooks/use-color-scheme";
+import { posthog } from "@/lib/posthog";
+import { PostHogProvider, usePostHog } from "posthog-react-native";
 
 SplashScreen.preventAutoHideAsync();
 
@@ -29,7 +37,40 @@ export const unstable_settings = {
 };
 
 function RootNavigator() {
-  const { isLoaded, isSignedIn } = useAuth();
+  const { isLoaded, isSignedIn, userId } = useAuth();
+  const { user } = useUser();
+  const posthogClient = usePostHog();
+  const identifiedUserId = useRef<string | null>(null);
+  const pathname = usePathname();
+  const previousPathname = useRef<string | undefined>(undefined);
+
+  // Manual screen tracking for Expo Router, without raw route params that could contain PII.
+  useEffect(() => {
+    if (previousPathname.current !== pathname) {
+      posthogClient?.screen(pathname, {
+        previous_screen: previousPathname.current ?? null,
+      });
+      previousPathname.current = pathname;
+    }
+  }, [pathname, posthogClient]);
+
+  // Identify with the stable Clerk user id once the user is signed in (covers
+  // sign-in, sign-up and restored sessions), and reset on sign out.
+  useEffect(() => {
+    if (!isLoaded || !posthogClient) return;
+
+    if (isSignedIn && userId) {
+      if (!user || identifiedUserId.current === userId) return;
+      identifiedUserId.current = userId;
+      posthogClient.identify(userId, {
+        email: user.primaryEmailAddress?.emailAddress ?? null,
+        name: user.fullName ?? null,
+      });
+    } else if (!isSignedIn && identifiedUserId.current) {
+      identifiedUserId.current = null;
+      posthogClient.reset();
+    }
+  }, [isLoaded, isSignedIn, userId, user, posthogClient]);
 
   if (!isLoaded) {
     return (
@@ -81,7 +122,7 @@ export default function RootLayout() {
     return null;
   }
 
-  return (
+  const appTree = (
     <ClerkProvider publishableKey={publishableKey} tokenCache={tokenCache}>
       <ThemeProvider
         value={colorScheme === "dark" ? DarkTheme : DefaultTheme}
@@ -90,5 +131,11 @@ export default function RootLayout() {
         <StatusBar style="auto" />
       </ThemeProvider>
     </ClerkProvider>
+  );
+
+  return posthog ? (
+    <PostHogProvider client={posthog}>{appTree}</PostHogProvider>
+  ) : (
+    appTree
   );
 }
